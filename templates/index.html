@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VisionIA | Reconhecimento inteligente</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">◉</div>
+        <div>
+          <div class="brand-name">VisionIA</div>
+          <div class="brand-subtitle">INTELIGÊNCIA ARTIFICIAL</div>
+        </div>
+      </div>
+
+      <div class="side-section">
+        <div class="side-label">NAVEGAÇÃO</div>
+        <button class="nav-button active" id="navAnalysis">◉ Análise de objetos</button>
+        <button class="nav-button" id="navAbout">○ Sobre o projeto</button>
+      </div>
+
+      <div class="model-status">
+        <div class="side-label">MODELO ATIVO</div>
+        <div class="model-pill"><span class="status-dot"></span> YOLO26m</div>
+        <p>Reconhecimento de objetos por inteligência artificial.</p>
+      </div>
+      <div class="sidebar-footer">VISIONIA · PROJETO TÉCNICO</div>
+    </aside>
+
+    <main class="main-content">
+      <section id="analysisPage">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">COMPUTER VISION / AI</div>
+            <h1>Central de análise</h1>
+            <p class="page-description">Identifique objetos utilizando inteligência artificial.</p>
+          </div>
+          <div class="header-badge"><span class="status-dot"></span> YOLO26m online</div>
+        </header>
+
+        <section class="controls-card">
+          <div class="section-heading">
+            <div>
+              <h2>Fonte de análise</h2>
+              <p>Escolha uma imagem ou utilize a câmera em tempo real.</p>
+            </div>
+          </div>
+
+          <div class="mode-switch">
+            <button class="mode-button active" data-mode="upload">Enviar imagem</button>
+            <button class="mode-button" data-mode="camera">Câmera em tempo real</button>
+          </div>
+
+          <div class="confidence-row">
+            <label for="confidence">Confiança mínima <strong id="confidenceValue">40%</strong></label>
+            <input id="confidence" type="range" min="10" max="90" value="40" step="5">
+          </div>
+        </section>
+
+        <section id="uploadPanel" class="workspace-grid">
+          <div class="preview-card">
+            <div class="card-heading"><span>01</span> Imagem original</div>
+            <div class="image-stage" id="originalStage">
+              <div class="empty-state">
+                <div class="empty-icon">▧</div>
+                <h3>Envie uma imagem</h3>
+                <p>JPG ou PNG para iniciar a análise.</p>
+                <label class="primary-button file-button">
+                  Escolher imagem
+                  <input id="imageInput" type="file" accept="image/png,image/jpeg" hidden>
+                </label>
+              </div>
+              <img id="originalImage" class="preview-image hidden" alt="Imagem original">
+            </div>
+          </div>
+
+          <div class="preview-card">
+            <div class="card-heading"><span>02</span> Resultado da IA</div>
+            <div class="image-stage" id="resultStage">
+              <div class="empty-state" id="resultEmpty">
+                <div class="empty-icon">✧</div>
+                <h3>Aguardando análise</h3>
+                <p>O resultado aparecerá aqui.</p>
+              </div>
+              <img id="resultImage" class="preview-image hidden" alt="Imagem analisada">
+            </div>
+          </div>
+        </section>
+
+        <section id="cameraPanel" class="camera-panel hidden">
+          <div class="camera-topline">
+            <div>
+              <h2>Reconhecimento em tempo real</h2>
+              <p>Permita o acesso à câmera e inicie a transmissão.</p>
+            </div>
+            <div class="live-label"><span class="live-dot"></span> LIVE</div>
+          </div>
+          <div class="camera-stage">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <canvas id="overlayCanvas"></canvas>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="empty-icon">⌁</div>
+              <h3>Câmera desligada</h3>
+              <p>Inicie a câmera para detectar objetos.</p>
+            </div>
+          </div>
+          <div class="camera-actions">
+            <button class="primary-button" id="startCamera">Iniciar câmera</button>
+            <button class="secondary-button" id="stopCamera" disabled>Desligar</button>
+            <span id="cameraStatus" class="status-text">Pronta para iniciar</span>
+          </div>
+        </section>
+
+        <section class="results-section">
+          <div class="section-heading">
+            <div>
+              <h2>Resultado da análise</h2>
+              <p>Resumo dos objetos identificados.</p>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">OBJETOS DETECTADOS</div>
+              <div class="metric-value" id="totalObjects">0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">TIPOS DE OBJETOS</div>
+              <div class="metric-value" id="uniqueObjects">0</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">CONFIANÇA MÉDIA</div>
+              <div class="metric-value" id="averageConfidence">—</div>
+            </div>
+          </div>
+
+          <div class="detected-card">
+            <div class="detected-header">
+              <h3>Objetos identificados</h3>
+              <span id="detectionCount" class="count-chip">0 detecções</span>
+            </div>
+            <div id="detectionsList" class="detections-list">
+              <div class="list-empty">Nenhum objeto detectado ainda.</div>
+            </div>
+          </div>
+          <div id="message" class="message hidden"></div>
+        </section>
+      </section>
+
+      <section id="aboutPage" class="hidden">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">SOBRE O PROJETO</div>
+            <h1>VisionIA</h1>
+            <p class="page-description">Sistema de reconhecimento e localização de objetos por visão computacional.</p>
+          </div>
+        </header>
+        <div class="about-card">
+          <h2>Sobre o VisionIA</h2>
+          <p>O VisionIA utiliza o modelo YOLO26m para detectar objetos em imagens e vídeo, exibindo as classes identificadas e suas confianças.</p>
+          <h3>Tecnologias</h3>
+          <div class="tech-tags">
+            <span>Python</span><span>Flask</span><span>HTML</span><span>CSS</span>
+            <span>JavaScript</span><span>OpenCV</span><span>YOLO26m</span>
+          </div>
+          <p class="note">O modelo utilizado é pré-treinado. Seu conjunto de classes limita quais objetos consegue reconhecer.</p>
+        </div>
+      </section>
+
+      <footer class="footer">VISIONIA © 2026 <span>Reconhecimento inteligente de objetos</span></footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
